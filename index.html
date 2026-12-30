@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TARPCLIP</title>
+<meta name="claude:search" content="Eine bildschirmfüllende 3D-Animation des TARPCLIP: Bolzen an der Traverse, der Clip klickt drauf, eine rote Plane rollt darüber. Man kann das Modell drehen. Dunkler Grund, Logo und eine Zeile Text. Auch: Teaser, Showcase.">
+<meta name="description" content="Bolzen drunter, Plane drüber.">
+<!-- Hält die Seite aus Google heraus. Zeile löschen, wenn sie gefunden werden soll. -->
+<meta name="robots" content="noindex">
+<meta property="og:title" content="TARPCLIP">
+<meta property="og:description" content="Bolzen drunter, Plane drüber.">
+<meta property="og:image" content="https://tarpclip.nextsidequest.de/assets/teilen.jpg">
+<meta property="og:url" content="https://tarpclip.nextsidequest.de/">
+<link rel="icon" href="assets/icon.svg">
+<style>
+@font-face{font-family:Barlow;font-display:swap;src:url(assets/barlow-latin-400-normal.woff2)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;color-scheme:dark;color:#fff;background:#15181a radial-gradient(ellipse 75% 60% at 50% 58%,#59636b,#2a3035 55%,#15181a) fixed;font:clamp(18px,2vw,22px)/1.4 Barlow,Arial,sans-serif}
+main{position:relative;height:100svh}
+main>img,canvas{position:absolute;inset:0;width:100%;height:100%}
+main>img{object-fit:cover}
+canvas{opacity:0;cursor:grab;touch-action:none;transition:opacity .5s}canvas:active{cursor:grabbing}canvas:focus-visible{outline:2px solid #fff;outline-offset:-6px}
+.live canvas{opacity:1}.live>img{visibility:hidden}
+header{position:relative;z-index:1;pointer-events:none;text-align:center;padding:clamp(36px,8svh,80px) 20px 0}
+h1{margin:0}h1 img{display:block;width:clamp(220px,26vw,360px);height:auto;margin:auto}
+p{margin:18px 0 0}
+footer{position:absolute;z-index:1;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;pointer-events:none}
+footer span{display:inline-block;padding:6px 14px;border-radius:6px;background:#15181ae0;font-size:15px}
+@media(prefers-reduced-motion:reduce){canvas{transition:none}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <img src="assets/plane.webp" width="1200" height="900" alt="">
+  <canvas id="view" tabindex="0" role="img" aria-label="3D-Animation: Der TARPCLIP klickt auf die Bolzen einer Traverse, dann rollt eine Plane darüber. Mit den Pfeiltasten drehbar."></canvas>
+  <header>
+    <h1><img src="assets/logo.svg" width="590" height="156" alt="TARPCLIP"></h1>
+    <p>Bolzen drunter, Plane drüber.</p>
+  </header>
+  <footer><span>Privates Bastelprojekt, kein Verkauf</span></footer>
+</main>
+<script type="module">
+// Ablauf der Animation: Zustand und Dauer in ms
+const steps=[['ohne',1800],['clip',2400],['plane',5000],['clip',1500]];
+const phone=innerWidth<700,canvas=document.getElementById('view');
+try{
+  const {mount}=await import('./assets/scene.js');
+  const view=await mount(canvas,{look:[0,phone?30:62,0],dist:phone?500:560,sway:.32,yaw:-.42});
+  document.getElementById('stage').classList.add('live');
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)view.show('plane');
+  else{let i=0;const next=()=>{const [s,ms]=steps[i++%steps.length];view.show(s);setTimeout(next,ms)};next()}
+}catch(e){console.warn('3D-Ansicht nicht verfügbar',e);canvas.remove()}
+</script>
+</body>
+</html>
